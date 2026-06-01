@@ -266,16 +266,10 @@ const superCategories = [
     catIds: ["pizza", "safeha", "manaaqeesh"] 
   },
   { 
-    id: "soups-pasta", 
-    name: "الشوربة والمكرونة", 
-    emoji: "🍝", 
-    catIds: ["shoureya", "macarona"] 
-  },
-  { 
     id: "appetizers", 
     name: "المقبلات والسلطات", 
     emoji: "🥗", 
-    catIds: ["salad-mokabelat"] 
+    catIds: ["salad-mokabelat", "shoureya", "macarona"] 
   }
 ];
 
@@ -294,6 +288,7 @@ function init() {
   renderMenu();
   renderCartStep(1);
   setupSearchListener();
+  setupCarouselArrows();
 }
 
 // ===================== SEARCH SYSTEM =====================
@@ -346,7 +341,10 @@ function selectSuperCategory(superId) {
   
   // Auto-scroll subcategory tabs into view on mobile
   const tabsEl = document.getElementById('categoryTabs');
-  if (tabsEl) tabsEl.scrollLeft = 0;
+  if (tabsEl) {
+    tabsEl.scrollLeft = 0;
+    setTimeout(updateScrollIndicators, 150);
+  }
   
   renderMenu();
 }
@@ -355,6 +353,77 @@ function selectCategory(catId) {
   selectedCategoryId = catId;
   buildTabs();
   renderMenu();
+  
+  // Center active subcategory tab inside the scrollable view
+  const activeTab = document.querySelector('.cat-tab.active');
+  if (activeTab) {
+    activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+  setTimeout(updateScrollIndicators, 200);
+}
+
+function updateScrollIndicators() {
+  const wrapper = document.querySelector('.category-tabs-wrapper');
+  const tabs = document.getElementById('categoryTabs');
+  if (!wrapper || !tabs) return;
+
+  const scrollLeft = tabs.scrollLeft;
+  const scrollWidth = tabs.scrollWidth;
+  const clientWidth = tabs.clientWidth;
+
+  // Abs value is browser-agnostic for RTL scroll math
+  const absScrollLeft = Math.abs(scrollLeft);
+  const maxScroll = scrollWidth - clientWidth;
+
+  const isRightmost = absScrollLeft < 8;
+  const isLeftmost = absScrollLeft >= (maxScroll - 8);
+
+  if (scrollWidth <= clientWidth) {
+    wrapper.classList.remove('can-scroll-right', 'can-scroll-left');
+    return;
+  }
+
+  // Right fade indicator
+  if (isRightmost) {
+    wrapper.classList.remove('can-scroll-right');
+  } else {
+    wrapper.classList.add('can-scroll-right');
+  }
+
+  // Left fade indicator
+  if (isLeftmost) {
+    wrapper.classList.remove('can-scroll-left');
+  } else {
+    wrapper.classList.add('can-scroll-left');
+  }
+}
+
+function setupCarouselArrows() {
+  const rightBtn = document.getElementById('slideRightBtn');
+  const leftBtn = document.getElementById('slideLeftBtn');
+  const tabs = document.getElementById('categoryTabs');
+
+  if (!tabs) return;
+
+  if (rightBtn) {
+    rightBtn.addEventListener('click', () => {
+      // In RTL, positive scrolls to the right (towards 0)
+      tabs.scrollBy({ left: 180, behavior: 'smooth' });
+    });
+  }
+
+  if (leftBtn) {
+    leftBtn.addEventListener('click', () => {
+      // In RTL, negative scrolls to the left (towards negative maximum)
+      tabs.scrollBy({ left: -180, behavior: 'smooth' });
+    });
+  }
+
+  tabs.addEventListener('scroll', updateScrollIndicators);
+  window.addEventListener('resize', updateScrollIndicators);
+  
+  // Call once to initialize
+  setTimeout(updateScrollIndicators, 150);
 }
 
 function renderMenu() {

@@ -554,16 +554,93 @@ nav {
   box-shadow: 0 8px 20px var(--secondary-glow);
 }
 
-/* 2. Sub Category Tabs Carousel */
+/* 2. Sub Category Tabs Carousel Wrapper */
+.category-tabs-wrapper {
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto 3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0 0.5rem;
+}
+
+.category-tabs-wrapper::before,
+.category-tabs-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 60px;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+
+.category-tabs-wrapper::before {
+  right: 54px;
+  background: linear-gradient(to left, var(--bg-dark), transparent);
+}
+
+.category-tabs-wrapper::after {
+  left: 54px;
+  background: linear-gradient(to right, var(--bg-dark), transparent);
+}
+
+/* Scroll indicator states */
+.category-tabs-wrapper.can-scroll-right::before {
+  opacity: 1;
+}
+
+.category-tabs-wrapper.can-scroll-left::after {
+  opacity: 1;
+}
+
 .category-tabs {
   display: flex;
   gap: 0.8rem;
   overflow-x: auto;
-  padding: 0.5rem 0.5rem 1.5rem;
-  margin-bottom: 3.5rem;
+  padding: 0.5rem 0.2rem 1.2rem;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none;  /* IE */
-  justify-content: flex-start;
+  scroll-behavior: smooth;
+  flex-grow: 1;
+}
+
+.category-tabs::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+/* Nav Scroll Arrows */
+.nav-arrow {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-white);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: var(--transition-smooth);
+  flex-shrink: 0;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+  z-index: 5;
+}
+
+.nav-arrow:hover {
+  background: var(--primary);
+  color: var(--bg-darker);
+  border-color: var(--primary);
+  transform: scale(1.12);
+  box-shadow: 0 6px 20px var(--primary-glow);
+}
+
+.nav-arrow:active {
+  transform: scale(0.95);
 }
 
 /* Centered for Desktop, Scrollable for Mobile */
@@ -572,11 +649,15 @@ nav {
     justify-content: center;
     flex-wrap: wrap;
     overflow-x: visible;
+    padding-bottom: 0.5rem;
   }
-}
-
-.category-tabs::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+  .nav-arrow {
+    display: none;
+  }
+  .category-tabs-wrapper::before,
+  .category-tabs-wrapper::after {
+    display: none;
+  }
 }
 
 .cat-tab {
@@ -1738,16 +1819,60 @@ footer {
   }
   
   .super-categories {
-    border-radius: 24px;
-    padding: 0.4rem;
-    gap: 0.4rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    border-radius: 20px;
+    padding: 0.5rem;
   }
   
   .super-tab {
-    padding: 0.6rem 1rem;
-    font-size: 0.88rem;
-    flex-grow: 1;
+    padding: 0.75rem 0.5rem;
+    font-size: 0.85rem;
     justify-content: center;
+    border-radius: 30px;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Make subcategory slider smaller and show exactly 2 items */
+  .category-tabs-wrapper {
+    gap: 0.4rem;
+    margin-bottom: 2.2rem;
+  }
+
+  .category-tabs {
+    gap: 0.6rem;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.8rem;
+  }
+
+  .cat-tab {
+    flex: 0 0 calc(50% - 0.3rem);
+    justify-content: center;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.8rem;
+    border-radius: 12px;
+    scroll-snap-align: start;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  
+  .nav-arrow {
+    width: 36px;
+    height: 36px;
+    font-size: 0.85rem;
+  }
+
+  .category-tabs-wrapper::before {
+    right: 42px;
+    width: 40px;
+  }
+
+  .category-tabs-wrapper::after {
+    left: 42px;
+    width: 40px;
   }
   
   .items-grid {

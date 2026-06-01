@@ -25,7 +25,6 @@
     </a>
     <ul class="nav-links">
       <li><a onclick="scrollToSection('menu')">قائمة الطعام</a></li>
-      <li><a onclick="scrollToSection('reviews')">آراء العملاء</a></li>
       <li><a onclick="scrollToSection('location')">موقعنا</a></li>
       <li><a onclick="scrollToSection('contact')">تواصل معنا</a></li>
     </ul>
@@ -112,55 +111,15 @@
     <!-- Super Categories Filter (Groups of Groups) -->
     <div class="super-categories" id="superCategoryTabs"></div>
 
-    <!-- Category Tabs Carousel -->
-    <div class="category-tabs" id="categoryTabs"></div>
+    <!-- Category Tabs Carousel Wrapper -->
+    <div class="category-tabs-wrapper">
+      <button class="nav-arrow arrow-right" id="slideRightBtn" aria-label="التمرير لليمين">➡️</button>
+      <div class="category-tabs" id="categoryTabs"></div>
+      <button class="nav-arrow arrow-left" id="slideLeftBtn" aria-label="التمرير لليسار">⬅️</button>
+    </div>
     
     <!-- Menu Grid Render Target -->
     <div id="menuContent"></div>
-  </section>
-
-  <!-- REVIEWS SECTION -->
-  <section class="reviews-section" id="reviews">
-    <div class="section-header">
-      <div class="section-tag">✦ آراء عملائنا ✦</div>
-      <h2>عائلتنا الكبيرة بتقول إيه عننا؟ ⭐</h2>
-      <p>فخورين بخدمة أكتر من 500 عميل يومياً بتقديم أشهى الوجبات السورية الأصيلة</p>
-    </div>
-    <div class="reviews-grid">
-      <div class="review-card">
-        <div class="stars">⭐⭐⭐⭐⭐</div>
-        <p class="review-text">"الشاورما الفراخ السوري طعمها خيالي والتومية مظبوطة بالملي! التوصيل كان سريع جداً والأكل جالي سخن كأني قاعد في المطعم."</p>
-        <div class="reviewer">
-          <div class="reviewer-avatar">أ</div>
-          <div>
-            <div class="reviewer-name">أحمد محمود</div>
-            <div class="reviewer-date">منذ يومين</div>
-          </div>
-        </div>
-      </div>
-      <div class="review-card">
-        <div class="stars">⭐⭐⭐⭐⭐</div>
-        <p class="review-text">"جربت وجبة حنين الشام العائلية المشاوي فيها ممتازة وتكفي العيلة وزيادة. اللحمة طازة وريحة الفحم فيها تجنن."</p>
-        <div class="reviewer">
-          <div class="reviewer-avatar">م</div>
-          <div>
-            <div class="reviewer-name">محمد سعيد</div>
-            <div class="reviewer-date">منذ أسبوع</div>
-          </div>
-        </div>
-      </div>
-      <div class="review-card">
-        <div class="stars">⭐⭐⭐⭐⭐</div>
-        <p class="review-text">"أحسن بيتزا وسجق سوري ممكن تدوقه في جسر السويس كله. المعجنات دايماً طازة ومخدومة صح والأسعار مقارنة بالجودة ممتازة."</p>
-        <div class="reviewer">
-          <div class="reviewer-avatar">س</div>
-          <div>
-            <div class="reviewer-name">سارة أحمد</div>
-            <div class="reviewer-date">منذ ٣ أيام</div>
-          </div>
-        </div>
-      </div>
-    </div>
   </section>
 
   <!-- LOCATION & CONTACT SECTION -->
