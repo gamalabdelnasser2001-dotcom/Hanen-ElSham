@@ -288,7 +288,7 @@ function init() {
   renderMenu();
   renderCartStep(1);
   setupSearchListener();
-  setupCarouselArrows();
+  setupScrollDots();
 }
 
 // ===================== SEARCH SYSTEM =====================
@@ -338,28 +338,42 @@ function selectSuperCategory(superId) {
   selectedSuperCategoryId = superId;
   buildSuperTabs();
   buildTabs();
-  
-  // Auto-scroll subcategory tabs into view on mobile
+  buildScrollDots();
+
+  // Reset scroll to start
   const tabsEl = document.getElementById('categoryTabs');
-  if (tabsEl) {
-    tabsEl.scrollLeft = 0;
-    setTimeout(updateScrollIndicators, 150);
-  }
-  
+  if (tabsEl) tabsEl.scrollLeft = 0;
+
   renderMenu();
+  setTimeout(updateScrollIndicators, 150);
 }
 
 function selectCategory(catId) {
   selectedCategoryId = catId;
   buildTabs();
   renderMenu();
-  
-  // Center active subcategory tab inside the scrollable view
-  const activeTab = document.querySelector('.cat-tab.active');
-  if (activeTab) {
-    activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-  }
+  syncActiveDot();
+
+  // Snap the selected tab to the center of the scrollable bar
+  snapTabToCenter(catId);
   setTimeout(updateScrollIndicators, 200);
+}
+
+// Smoothly snaps the given category tab to the center of the tabs bar
+function snapTabToCenter(catId) {
+  const tabsEl = document.getElementById('categoryTabs');
+  if (!tabsEl) return;
+
+  const activeTab = tabsEl.querySelector('.cat-tab.active');
+  if (!activeTab) return;
+
+  // Calculate offset to center the active tab inside the container
+  const containerWidth = tabsEl.clientWidth;
+  const tabOffset = activeTab.offsetLeft;
+  const tabWidth  = activeTab.offsetWidth;
+  const scrollTo  = tabOffset - (containerWidth / 2) + (tabWidth / 2);
+
+  tabsEl.scrollTo({ left: scrollTo, behavior: 'smooth' });
 }
 
 function updateScrollIndicators() {
@@ -398,32 +412,74 @@ function updateScrollIndicators() {
   }
 }
 
-function setupCarouselArrows() {
-  const rightBtn = document.getElementById('slideRightBtn');
-  const leftBtn = document.getElementById('slideLeftBtn');
+// ===================== SCROLL DOTS SYSTEM =====================
+function setupScrollDots() {
   const tabs = document.getElementById('categoryTabs');
-
   if (!tabs) return;
 
-  if (rightBtn) {
-    rightBtn.addEventListener('click', () => {
-      // In RTL, positive scrolls to the right (towards 0)
-      tabs.scrollBy({ left: 180, behavior: 'smooth' });
-    });
-  }
+  buildScrollDots();
 
-  if (leftBtn) {
-    leftBtn.addEventListener('click', () => {
-      // In RTL, negative scrolls to the left (towards negative maximum)
-      tabs.scrollBy({ left: -180, behavior: 'smooth' });
-    });
-  }
-
-  tabs.addEventListener('scroll', updateScrollIndicators);
-  window.addEventListener('resize', updateScrollIndicators);
-  
-  // Call once to initialize
+  // Keep dots in sync while user swipes/scrolls the tab bar
+  tabs.addEventListener('scroll', () => {
+    updateScrollIndicators();
+    syncActiveDotByScroll();
+  });
+  window.addEventListener('resize', () => {
+    buildScrollDots();
+    updateScrollIndicators();
+  });
   setTimeout(updateScrollIndicators, 150);
+}
+
+function buildScrollDots() {
+  const dotsBar = document.getElementById('scrollDotsBar');
+  if (!dotsBar) return;
+
+  const activeSuper = superCategories.find(sc => sc.id === selectedSuperCategoryId);
+  const filteredCats = categories.filter(c => activeSuper.catIds.includes(c.id));
+
+  // Only show dots when there are more than a handful of tabs
+  if (filteredCats.length <= 4) {
+    dotsBar.innerHTML = '';
+    return;
+  }
+
+  dotsBar.innerHTML = filteredCats.map((cat, idx) => `
+    <div class="scroll-dot ${cat.id === selectedCategoryId ? 'active' : ''}"
+         title="${cat.name}"
+         onclick="selectCategory('${cat.id}')">
+    </div>
+  `).join('');
+}
+
+function syncActiveDot() {
+  const dots = document.querySelectorAll('.scroll-dot');
+  const activeSuper = superCategories.find(sc => sc.id === selectedSuperCategoryId);
+  const filteredCats = categories.filter(c => activeSuper.catIds.includes(c.id));
+
+  dots.forEach((dot, idx) => {
+    const isActive = filteredCats[idx] && filteredCats[idx].id === selectedCategoryId;
+    dot.classList.toggle('active', isActive);
+  });
+}
+
+function syncActiveDotByScroll() {
+  // Find which tab is most visible and highlight matching dot
+  const tabs = document.getElementById('categoryTabs');
+  if (!tabs) return;
+  const tabButtons = tabs.querySelectorAll('.cat-tab');
+  const containerRect = tabs.getBoundingClientRect();
+  let bestIdx = 0;
+  let bestOverlap = -1;
+
+  tabButtons.forEach((btn, idx) => {
+    const r = btn.getBoundingClientRect();
+    const overlap = Math.min(r.right, containerRect.right) - Math.max(r.left, containerRect.left);
+    if (overlap > bestOverlap) { bestOverlap = overlap; bestIdx = idx; }
+  });
+
+  const dots = document.querySelectorAll('.scroll-dot');
+  dots.forEach((dot, i) => dot.classList.toggle('active', i === bestIdx));
 }
 
 function renderMenu() {

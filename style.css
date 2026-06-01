@@ -557,139 +557,151 @@ nav {
 /* 2. Sub Category Tabs Carousel Wrapper */
 .category-tabs-wrapper {
   position: relative;
-  max-width: 1100px;
-  margin: 0 auto 3rem;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  padding: 0 0.5rem;
+  max-width: 1000px;
+  margin: 0 auto 0.6rem;
+  padding: 0 1.2rem;
 }
 
+/* Inner scrollable track with glass background */
+.category-tabs {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding: 0.5rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  /* ✦ Snap scrolling: one tab at a time ✦ */
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.category-tabs::-webkit-scrollbar { display: none; }
+
+/* Soft fade edges — not clip */
 .category-tabs-wrapper::before,
 .category-tabs-wrapper::after {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 60px;
+  width: 40px;
   pointer-events: none;
   z-index: 3;
-  transition: opacity 0.3s ease;
   opacity: 0;
+  transition: opacity 0.3s;
 }
-
 .category-tabs-wrapper::before {
-  right: 54px;
-  background: linear-gradient(to left, var(--bg-dark), transparent);
+  right: 1.2rem;
+  background: linear-gradient(to left, rgba(15,17,19,0.95) 30%, transparent);
+  border-radius: 0 20px 20px 0;
 }
-
 .category-tabs-wrapper::after {
-  left: 54px;
-  background: linear-gradient(to right, var(--bg-dark), transparent);
+  left: 1.2rem;
+  background: linear-gradient(to right, rgba(15,17,19,0.95) 30%, transparent);
+  border-radius: 20px 0 0 20px;
 }
+.category-tabs-wrapper.can-scroll-right::before { opacity: 1; }
+.category-tabs-wrapper.can-scroll-left::after  { opacity: 1; }
 
-/* Scroll indicator states */
-.category-tabs-wrapper.can-scroll-right::before {
-  opacity: 1;
-}
-
-.category-tabs-wrapper.can-scroll-left::after {
-  opacity: 1;
-}
-
-.category-tabs {
+/* ── Scroll Progress Dots Bar ── */
+.scroll-dots-bar {
   display: flex;
-  gap: 0.8rem;
-  overflow-x: auto;
-  padding: 0.5rem 0.2rem 1.2rem;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none;  /* IE */
-  scroll-behavior: smooth;
-  flex-grow: 1;
-}
-
-.category-tabs::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
-}
-
-/* Nav Scroll Arrows */
-.nav-arrow {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  color: var(--text-white);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  font-size: 1rem;
-  transition: var(--transition-smooth);
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.6rem auto 2rem;
+  max-width: 1000px;
+  min-height: 12px;
+}
+
+.scroll-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  cursor: pointer;
   flex-shrink: 0;
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
-  z-index: 5;
 }
 
-.nav-arrow:hover {
+.scroll-dot.active {
   background: var(--primary);
-  color: var(--bg-darker);
-  border-color: var(--primary);
-  transform: scale(1.12);
-  box-shadow: 0 6px 20px var(--primary-glow);
+  width: 20px;
+  border-radius: 4px;
+  box-shadow: 0 0 6px var(--primary-glow);
 }
 
-.nav-arrow:active {
-  transform: scale(0.95);
+.scroll-dot:hover:not(.active) {
+  background: rgba(255,255,255,0.3);
+  transform: scale(1.3);
 }
 
-/* Centered for Desktop, Scrollable for Mobile */
+/* Desktop: show all tabs, hide dots */
 @media (min-width: 992px) {
   .category-tabs {
     justify-content: center;
     flex-wrap: wrap;
     overflow-x: visible;
-    padding-bottom: 0.5rem;
   }
-  .nav-arrow {
-    display: none;
-  }
+  .scroll-dots-bar { display: none; }
   .category-tabs-wrapper::before,
-  .category-tabs-wrapper::after {
-    display: none;
-  }
+  .category-tabs-wrapper::after { display: none; }
 }
 
 .cat-tab {
-  background: var(--bg-card);
+  background: transparent;
   color: var(--text-muted);
-  border: 1px solid var(--border-color);
-  padding: 0.7rem 1.6rem;
-  border-radius: 50px;
+  border: 1px solid transparent;
+  /* fixed snap-able width: show ~1.5 tabs at a time on mobile */
+  min-width: clamp(140px, 52vw, 220px);
+  padding: 0.85rem 1.2rem;
+  border-radius: 14px;
   font-family: 'Tajawal', sans-serif;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  transition: var(--transition-smooth);
+  transition: color 0.25s ease, background 0.25s ease,
+              box-shadow 0.25s ease, transform 0.2s ease;
   white-space: nowrap;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
+  flex-shrink: 0;
+  line-height: 1;
+  /* ✦ Each tab snaps to center ✦ */
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  text-align: center;
 }
 
 .cat-tab:hover {
-  background: var(--bg-card-hover);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255,255,255,0.06);
   color: var(--text-white);
-  transform: translateY(-2px);
+  border-color: rgba(255,255,255,0.1);
 }
 
 .cat-tab.active {
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
   color: var(--bg-darker);
-  border-color: var(--primary);
+  border-color: transparent;
   font-weight: 800;
-  box-shadow: 0 8px 25px rgba(127, 176, 65, 0.35);
+  box-shadow: 0 6px 20px rgba(127, 176, 65, 0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+  transform: scale(1.02);
+}
+
+/* On desktop: no snap needed, tabs flow naturally */
+@media (min-width: 992px) {
+  .cat-tab {
+    min-width: unset;
+    scroll-snap-align: unset;
+    justify-content: flex-start;
+  }
 }
 
 /* Menu Contents Layout */
@@ -714,23 +726,35 @@ nav {
 
 .category-title {
   font-family: 'Cairo', sans-serif;
-  font-size: 1.8rem;
+  font-size: 1.9rem;
   font-weight: 900;
   color: var(--secondary-light);
-  margin-bottom: 2rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 2px dashed rgba(224, 169, 60, 0.2);
-  display: inline-flex;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid rgba(224, 169, 60, 0.18);
+  display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.7rem;
+  position: relative;
+}
+
+.category-title::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  right: 0;
+  width: 60px;
+  height: 2px;
+  background: var(--secondary);
+  border-radius: 2px;
 }
 
 /* Grid System */
 .items-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.8rem;
-  margin-bottom: 4rem;
+  gap: 2.4rem;
+  margin-bottom: 5rem;
 }
 
 /* 
@@ -1835,43 +1859,54 @@ footer {
     text-align: center;
   }
 
-  /* Make subcategory slider smaller and show exactly 2 items */
+  /* Make subcategory slider spacious and clear on mobile */
   .category-tabs-wrapper {
-    gap: 0.4rem;
-    margin-bottom: 2.2rem;
+    gap: 0.6rem;
+    margin-bottom: 2.5rem;
   }
 
   .category-tabs {
-    gap: 0.6rem;
-    scroll-snap-type: x mandatory;
+    gap: 0.9rem;
     padding-bottom: 0.8rem;
   }
 
   .cat-tab {
-    flex: 0 0 calc(50% - 0.3rem);
-    justify-content: center;
-    padding: 0.45rem 0.5rem;
-    font-size: 0.8rem;
-    border-radius: 12px;
-    scroll-snap-align: start;
+    flex: 0 0 auto;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.88rem;
+    border-radius: 16px;
     white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
   }
   
   .nav-arrow {
-    width: 36px;
-    height: 36px;
-    font-size: 0.85rem;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-white);
+  }
+
+  .nav-arrow svg {
+    transition: var(--transition-fast);
+  }
+
+  .nav-arrow:hover svg {
+    color: var(--bg-darker);
   }
 
   .category-tabs-wrapper::before {
-    right: 42px;
+    right: 44px;
     width: 40px;
   }
 
   .category-tabs-wrapper::after {
-    left: 42px;
+    left: 44px;
     width: 40px;
   }
   
